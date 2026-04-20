@@ -1,45 +1,45 @@
 # Proxmox API Client for Go
 
-高階的 Proxmox VE API 客戶端，從 [terraform-provider-proxmox](https://github.com/Telmate/terraform-provider-proxmox) 萃取並重構。
+A high-level Proxmox VE API client extracted and refactored from [terraform-provider-proxmox](https://github.com/Telmate/terraform-provider-proxmox).
 
-## 專案目標
+## Project Goals
 
-提供一個乾淨、型別安全、易於使用的 Go API client，專為 **Kubernetes operators** 和其他自動化工具設計。
+Provide a clean, type-safe, easy-to-use Go API client designed specifically for **Kubernetes operators** and other automation tools.
 
-## 特性
+## Features
 
-### ✅ 已完成功能
+### ✅ Completed Features
 
-#### Stage 1: 基礎層
-- ✅ API Token 認證
-- ✅ 連線測試與版本查詢
-- ✅ 完整的錯誤處理
-- ✅ Context 支援
+#### Stage 1: Foundation Layer
+- ✅ API Token Authentication
+- ✅ Connection Testing & Version Query
+- ✅ Comprehensive Error Handling
+- ✅ Context Support
 
-#### Stage 2: VM 生命週期管理
-- ✅ 從 template 建立 VM (clone)
-- ✅ 刪除 VM
-- ✅ 啟動/停止 VM
-- ✅ 查詢 VM（單一和列表）
-- ✅ Cloud-init 基礎支援
-- ✅ 自動處理非同步操作
+#### Stage 2: VM Lifecycle Management
+- ✅ Create VM from template (clone)
+- ✅ Delete VM
+- ✅ Start/Stop VM
+- ✅ Query VM (single and list)
+- ✅ Basic Cloud-init Support
+- ✅ Automatic Async Operation Handling
 
-#### Stage 3: 智慧調度與監控
-- ✅ **智慧節點選擇** - 基於資源使用率自動選擇最佳節點
-- ✅ 節點資源監控 (CPU, Memory, Disk)
-- ✅ VM 資源監控 (CPU, Memory, Disk I/O, Network I/O)
-- ✅ 儲存管理 (列出、檢查空間)
-- ✅ Template 管理 (列出、驗證、轉換)
+#### Stage 3: Intelligent Scheduling & Monitoring
+- ✅ **Smart Node Selection** - Automatically select optimal node based on resource usage
+- ✅ Node Resource Monitoring (CPU, Memory, Disk)
+- ✅ VM Resource Monitoring (CPU, Memory, Disk I/O, Network I/O)
+- ✅ Storage Management (List, Check Space)
+- ✅ Template Management (List, Verify, Convert)
 
-## 快速開始
+## Quick Start
 
-### 安裝
+### Installation
 
 ```bash
 go get github.com/Telmate/terraform-provider-proxmox/v2/pkg/proxmox
 ```
 
-### 基本使用
+### Basic Usage
 
 ```go
 package main
@@ -53,7 +53,7 @@ import (
 )
 
 func main() {
-    // 建立客戶端
+    // Create client
     client, _ := proxmox.NewClient(proxmox.ClientConfig{
         APIUrl:                "https://your-proxmox:8006/api2/json",
         TokenID:               "user@pam!token-name",
@@ -64,14 +64,14 @@ func main() {
 
     ctx := context.Background()
 
-    // 智慧選擇最佳節點
+    // Smart select best node
     node, _ := client.SelectBestNode(ctx, proxmox.VMRequirements{
         CPU:    4,
         Memory: 4096,
         Disk:   100,
     })
 
-    // 建立 VM
+    // Create VM
     vm, _ := client.CreateVMFromTemplate(ctx, proxmox.CreateVMOptions{
         Name:       "my-vm",
         TemplateID: 100,
@@ -80,16 +80,16 @@ func main() {
         Memory:     4096,
     })
 
-    // 啟動 VM
+    // Start VM
     client.StartVM(ctx, int(vm.ID))
 
     fmt.Printf("Created and started VM: %s (ID: %d)\n", vm.Name, vm.ID)
 }
 ```
 
-## API 文件
+## API Documentation
 
-### 認證與連線
+### Authentication & Connection
 
 ```go
 client, err := proxmox.NewClient(proxmox.ClientConfig{...})
@@ -97,38 +97,38 @@ err = client.Ping(ctx)
 version, err := client.GetVersion(ctx)
 ```
 
-### VM 操作
+### VM Operations
 
 ```go
-// 建立 VM
+// Create VM
 vm, err := client.CreateVMFromTemplate(ctx, options)
 
-// 控制 VM
+// Control VM
 client.StartVM(ctx, vmID)
 client.StopVM(ctx, vmID, options)
 client.DeleteVM(ctx, vmID, options)
 
-// 查詢 VM
+// Query VM
 vm, err := client.GetVM(ctx, vmID)
 vms, err := client.ListVMs(ctx, options)
 metrics, err := client.GetVMMetrics(ctx, vmID)
 ```
 
-### 節點管理
+### Node Management
 
 ```go
-// 智慧節點選擇
+// Smart node selection
 nodeName, err := client.SelectBestNode(ctx, requirements)
 
-// 節點資源狀態
+// Node resource status
 nodes, err := client.GetNodes(ctx)
 nodeStatus, err := client.GetNodeStatus(ctx, nodeName)
 
-// 容量檢查
+// Capacity check
 hasCapacity, err := client.CheckNodeCapacity(ctx, nodeName, requirements)
 ```
 
-### 儲存管理
+### Storage Management
 
 ```go
 storages, err := client.GetStorages(ctx, nodeName)
@@ -136,7 +136,7 @@ status, err := client.GetStorageStatus(ctx, nodeName, storageName)
 hasSpace, err := client.CheckStorageSpace(ctx, nodeName, storageName, requiredBytes)
 ```
 
-### Template 管理
+### Template Management
 
 ```go
 templates, err := client.ListTemplates(ctx)
@@ -144,57 +144,57 @@ exists, err := client.TemplateExists(ctx, templateID)
 err = client.ConvertToTemplate(ctx, vmID)
 ```
 
-## 範例
+## Examples
 
-查看 `examples/` 目錄中的完整範例：
+See complete examples in the `examples/` directory:
 
-- `examples/client_test/` - 基本連線測試
-- `examples/vm_operations/` - VM 生命週期管理
-- `examples/node_selection/` - 智慧節點選擇與監控
+- `examples/client_test/` - Basic connection testing
+- `examples/vm_operations/` - VM lifecycle management
+- `examples/node_selection/` - Smart node selection and monitoring
 
-## 文件
+## Documentation
 
-- [PROXMOX_API_EXTRACTION_PLAN.md](PROXMOX_API_EXTRACTION_PLAN.md) - API 萃取計畫
-- [STAGE_1_COMPLETE.md](STAGE_1_COMPLETE.md) - Stage 1 完成報告
-- [STAGE_2_COMPLETE.md](STAGE_2_COMPLETE.md) - Stage 2 完成報告
-- [STAGE_3_COMPLETE.md](STAGE_3_COMPLETE.md) - Stage 3 完成報告
-- [pkg/proxmox/README.md](pkg/proxmox/README.md) - API 詳細文件
+- [PROXMOX_API_EXTRACTION_PLAN.md](PROXMOX_API_EXTRACTION_PLAN.md) - API extraction plan
+- [STAGE_1_COMPLETE.md](STAGE_1_COMPLETE.md) - Stage 1 completion report
+- [STAGE_2_COMPLETE.md](STAGE_2_COMPLETE.md) - Stage 2 completion report
+- [STAGE_3_COMPLETE.md](STAGE_3_COMPLETE.md) - Stage 3 completion report
+- [pkg/proxmox/README.md](pkg/proxmox/README.md) - Detailed API documentation
 
-## 設計原則
+## Design Principles
 
-1. **清晰的命名** - 不使用縮寫 (`client` 而非 `c`)
-2. **型別安全** - 使用明確的型別而非 `map[string]interface{}`
-3. **Context 優先** - 所有操作都支援 context
-4. **錯誤透明** - 錯誤訊息清楚且可追蹤
-5. **簡單優先** - 只封裝必要的功能
+1. **Clear Naming** - No abbreviations (use `client` not `c`)
+2. **Type Safety** - Use explicit types instead of `map[string]interface{}`
+3. **Context First** - All operations support context
+4. **Transparent Errors** - Clear and traceable error messages
+5. **Simplicity First** - Only encapsulate necessary functionality
 
-## K8s Operator 整合
+## K8s Operator Integration
 
-這個 client 專為 Kubernetes operators 設計：
+This client is designed specifically for Kubernetes operators:
 
 ```go
 func (r *NodeReconciler) Reconcile(ctx context.Context, req ctrl.Request) {
-    // 智慧選擇節點
+    // Smart node selection
     node, _ := r.ProxmoxClient.SelectBestNode(ctx, proxmox.VMRequirements{
         CPU: 4, Memory: 8192, Disk: 100,
     })
 
-    // 建立 VM
+    // Create VM
     vm, _ := r.ProxmoxClient.CreateVMFromTemplate(ctx, proxmox.CreateVMOptions{
         Name:       "k8s-node-" + uuid.New().String(),
         TargetNode: node,
         ...
     })
 
-    // 監控 VM
+    // Monitor VM
     metrics, _ := r.ProxmoxClient.GetVMMetrics(ctx, int(vm.ID))
 }
 ```
 
-## 授權
+## License
 
-與原專案相同的授權條款。詳見 [LICENSE](LICENSE)。
+Same license terms as the original project. See [LICENSE](LICENSE) for details.
 
-## 致謝
+## Acknowledgments
 
-本專案基於 [Telmate/terraform-provider-proxmox](https://github.com/Telmate/terraform-provider-proxmox) 萃取和重構，感謝原作者的貢獻。
+This project is extracted and refactored from [Telmate/terraform-provider-proxmox](https://github.com/Telmate/terraform-provider-proxmox). Thanks to the original authors for their contributions.
