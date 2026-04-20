@@ -9,22 +9,16 @@ Provide a clean, type-safe, easy-to-use Go API client designed specifically for 
 ## Features
 
 ### ✅ Completed Features
-
-#### Stage 1: Foundation Layer
 - ✅ API Token Authentication
 - ✅ Connection Testing & Version Query
 - ✅ Comprehensive Error Handling
 - ✅ Context Support
-
-#### Stage 2: VM Lifecycle Management
 - ✅ Create VM from template (clone)
 - ✅ Delete VM
 - ✅ Start/Stop VM
 - ✅ Query VM (single and list)
 - ✅ Basic Cloud-init Support
 - ✅ Automatic Async Operation Handling
-
-#### Stage 3: Intelligent Scheduling & Monitoring
 - ✅ **Smart Node Selection** - Automatically select optimal node based on resource usage
 - ✅ Node Resource Monitoring (CPU, Memory, Disk)
 - ✅ VM Resource Monitoring (CPU, Memory, Disk I/O, Network I/O)
