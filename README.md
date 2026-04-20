@@ -18,6 +18,7 @@ Provide a clean, type-safe, easy-to-use Go API client designed specifically for 
 - ✅ Start/Stop VM
 - ✅ Query VM (single and list)
 - ✅ Basic Cloud-init Support
+- ✅ **Custom Userdata Support** - Pass-in userdata like AWS EC2 (auto-upload to snippets)
 - ✅ Automatic Async Operation Handling
 - ✅ **Smart Node Selection** - Automatically select optimal node based on resource usage
 - ✅ Node Resource Monitoring (CPU, Memory, Disk)
@@ -94,8 +95,21 @@ version, err := client.GetVersion(ctx)
 ### VM Operations
 
 ```go
-// Create VM
-vm, err := client.CreateVMFromTemplate(ctx, options)
+// Create VM with custom userdata (AWS EC2-style)
+vm, err := client.CreateVMFromTemplate(ctx, proxmox.CreateVMOptions{
+    Name:       "web-server",
+    TemplateID: 100,
+    CloudInit: &proxmox.CloudInitConfig{
+        User: "ubuntu",
+        UserData: `#cloud-config
+package_update: true
+packages:
+  - nginx
+runcmd:
+  - systemctl start nginx
+`,
+    },
+})
 
 // Control VM
 client.StartVM(ctx, vmID)
@@ -144,6 +158,7 @@ See complete examples in the `examples/` directory:
 
 - `examples/client_test/` - Basic connection testing
 - `examples/vm_operations/` - VM lifecycle management
+- `examples/vm_with_userdata/` - **AWS EC2-style userdata** - Pass custom cloud-init scripts
 - `examples/node_selection/` - Smart node selection and monitoring
 
 ## Documentation

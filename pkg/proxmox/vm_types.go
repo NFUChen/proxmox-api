@@ -66,6 +66,11 @@ type CloudInitConfig struct {
 
 	// UpgradePackages runs package upgrades on first boot
 	UpgradePackages bool
+
+	// UserData is custom cloud-init userdata (YAML format)
+	// This will be uploaded to Proxmox snippets storage and referenced via cicustom
+	// Example: "#cloud-config\npackages:\n  - nginx\n"
+	UserData string
 }
 
 // VMStatus represents the current status of a VM

@@ -10,3 +10,5 @@ bin
 vendor/*
 
 __debug*
+
+proxmox-api-go/

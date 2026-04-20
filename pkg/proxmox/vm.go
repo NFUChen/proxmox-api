@@ -98,6 +98,32 @@ func (client *Client) CreateVMFromTemplate(ctx context.Context, options CreateVM
 	// Apply cloud-init configuration if provided
 	if options.CloudInit != nil {
 		config.CloudInit = buildCloudInitConfig(options.CloudInit)
+
+		// Handle custom userdata if provided
+		if options.CloudInit.UserData != "" {
+			// Upload userdata to snippets storage
+			snippetFilename := GenerateSnippetFilename(int(newVMRef.VmId()), "userdata")
+			_, err := client.UploadSnippet(ctx, SnippetUploadOptions{
+				Filename: snippetFilename,
+				Content:  options.CloudInit.UserData,
+				Storage:  "local",
+			})
+			if err != nil {
+				return nil, NewAPIError("CreateVMFromTemplate", fmt.Errorf("failed to upload userdata: %w", err))
+			}
+
+			// Set cicustom to reference the uploaded userdata
+			// Format: "snippets/<filename>"
+			if config.CloudInit == nil {
+				config.CloudInit = &pxapi.CloudInit{}
+			}
+			config.CloudInit.Custom = &pxapi.CloudInitCustom{
+				User: &pxapi.CloudInitSnippet{
+					Storage:  "local",
+					FilePath: pxapi.CloudInitSnippetPath(fmt.Sprintf("snippets/%s", snippetFilename)),
+				},
+			}
+		}
 	}
 
 	// Update the VM configuration

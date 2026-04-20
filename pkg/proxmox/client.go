@@ -12,9 +12,13 @@ import (
 
 // Client is a high-level client for interacting with Proxmox VE API
 type Client struct {
-	apiClient *pxapi.Client
-	apiURL    string
-	timeout   time.Duration
+	apiClient         *pxapi.Client
+	apiURL            string
+	proxmoxHost       string
+	sshUser           string
+	sshPort           int
+	sshPrivateKeyPath string
+	timeout           time.Duration
 }
 
 // ClientConfig contains configuration for creating a new Proxmox client
@@ -27,6 +31,20 @@ type ClientConfig struct {
 
 	// TokenSecret is the API token secret
 	TokenSecret string
+
+	// ProxmoxHost is the Proxmox host for SSH operations (e.g., "192.168.1.100")
+	// Required for userdata snippet uploads
+	ProxmoxHost string
+
+	// SSHUser is the SSH user for snippet uploads (default: "root")
+	SSHUser string
+
+	// SSHPort is the SSH port (default: 22)
+	SSHPort int
+
+	// SSHPrivateKeyPath is the path to SSH private key file (e.g., "/home/user/.ssh/id_rsa")
+	// If not specified, will use SSH agent or default key
+	SSHPrivateKeyPath string
 
 	// InsecureSkipTLSVerify skips TLS certificate verification (not recommended for production)
 	InsecureSkipTLSVerify bool
@@ -94,10 +112,25 @@ func NewClient(config ClientConfig) (*Client, error) {
 	}
 	apiClient.SetAPIToken(*tokenID, pxapi.ApiTokenSecret(config.TokenSecret))
 
+	// Set SSH defaults
+	sshUser := config.SSHUser
+	if sshUser == "" {
+		sshUser = "root"
+	}
+
+	sshPort := config.SSHPort
+	if sshPort == 0 {
+		sshPort = 22
+	}
+
 	client := &Client{
-		apiClient: apiClient,
-		apiURL:    config.APIUrl,
-		timeout:   timeout,
+		apiClient:         apiClient,
+		apiURL:            config.APIUrl,
+		proxmoxHost:       config.ProxmoxHost,
+		sshUser:           sshUser,
+		sshPort:           sshPort,
+		sshPrivateKeyPath: config.SSHPrivateKeyPath,
+		timeout:           timeout,
 	}
 
 	return client, nil
